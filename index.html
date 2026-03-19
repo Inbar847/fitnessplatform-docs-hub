@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fitness Platform - Documentation Hub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        body { background: linear-gradient(135deg, #ecfdf5 0%, #fff7ed 100%); }
+        .card { transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); }
+        .card:hover { transform: translateY(-12px) scale(1.04); box-shadow: 0 25px 50px -12px rgb(16 185 129 / 0.25); }
+        .tab-active { border-bottom: 5px solid #10b981; color: #10b981; font-weight: 700; }
+    </style>
+</head>
+<body class="min-h-screen font-sans">
+
+<div class="max-w-7xl mx-auto px-8 py-16">
+    <div class="text-center mb-16">
+        <div class="inline-flex items-center gap-4 bg-white shadow-xl px-8 py-4 rounded-3xl mb-6">
+            <i class="fa-solid fa-dumbbell text-5xl text-emerald-500"></i>
+            <div>
+                <span class="text-4xl font-black tracking-widest text-emerald-600">FITNESS</span>
+                <span class="text-4xl font-black tracking-widest text-orange-500">PLATFORM</span>
+            </div>
+        </div>
+        <h1 class="text-6xl font-bold text-slate-800 tracking-tighter">Documentation Hub</h1>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
+        <!-- PRD -->
+        <div onclick="openPRDModal()" class="card bg-white rounded-3xl p-10 shadow-xl cursor-pointer border-2 border-emerald-100 text-center">
+            <div class="text-7xl mb-4">📋</div>
+            <h3 class="text-4xl font-bold text-emerald-700">PRD</h3>
+        </div>
+        <!-- ERD -->
+        <div onclick="openERDModal()" class="card bg-white rounded-3xl p-10 shadow-xl cursor-pointer border-2 border-indigo-100 text-center">
+            <div class="text-7xl mb-4">🗄️</div>
+            <h3 class="text-4xl font-bold text-indigo-700">ERD</h3>
+        </div>
+        <!-- Use Case -->
+        <div onclick="openUseCaseModal()" class="card bg-white rounded-3xl p-10 shadow-xl cursor-pointer border-2 border-orange-100 text-center">
+            <div class="text-7xl mb-4">🔄</div>
+            <h3 class="text-4xl font-bold text-orange-700">Use Case & PlantUML</h3>
+        </div>
+        <!-- Code Structure -->
+        <div onclick="openSingleDoc('code_structer6.html', 'Code Structure')" class="card bg-white rounded-3xl p-10 shadow-xl cursor-pointer border-2 border-sky-100 text-center">
+            <div class="text-7xl mb-4">🌳</div>
+            <h3 class="text-4xl font-bold text-sky-700">Code Structure</h3>
+        </div>
+        <!-- Engineering Guidelines -->
+        <div onclick="openSingleDoc('Engineering Guidelines - Fitness Platform.pdf', 'Engineering Guidelines')" class="card bg-white rounded-3xl p-10 shadow-xl cursor-pointer border-2 border-purple-100 text-center">
+            <div class="text-7xl mb-4">📘</div>
+            <h3 class="text-4xl font-bold text-purple-700">Engineering Guidelines</h3>
+        </div>
+        <!-- System Specification -->
+        <div onclick="openSingleDoc('fitness_platform_System Specification Document.pdf', 'System Specification')" class="card bg-white rounded-3xl p-10 shadow-xl cursor-pointer border-2 border-rose-100 text-center">
+            <div class="text-7xl mb-4">📑</div>
+            <h3 class="text-4xl font-bold text-rose-700">System Specification</h3>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL עם טאבים + Toolbar -->
+<div id="modal" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-6">
+    <div id="modal-content" class="bg-white w-[95%] max-w-6xl h-[95vh] rounded-3xl shadow-2xl flex flex-col overflow-hidden">
+        
+        <!-- Toolbar -->
+        <div class="bg-slate-100 px-8 py-5 flex items-center justify-between border-b">
+            <h2 id="modal-title" class="text-2xl font-bold text-slate-800"></h2>
+            <div class="flex gap-3">
+                <button onclick="downloadCurrent()" class="flex items-center gap-2 bg-white px-6 py-2 rounded-2xl shadow text-sm font-medium">
+                    <i class="fa-solid fa-download"></i> Download
+                </button>
+                <button onclick="openInNewTab()" class="flex items-center gap-2 bg-white px-6 py-2 rounded-2xl shadow text-sm font-medium">
+                    <i class="fa-solid fa-arrow-up-right-from-square"></i> New Tab
+                </button>
+                <button onclick="toggleFullscreen()" class="flex items-center gap-2 bg-white px-6 py-2 rounded-2xl shadow text-sm font-medium">
+                    <i class="fa-solid fa-expand"></i> Fullscreen
+                </button>
+                <button onclick="closeModal()" class="text-4xl text-slate-400 hover:text-red-600 px-4">×</button>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div id="tabs" class="flex border-b px-8 bg-white"></div>
+
+        <!-- Iframe -->
+        <iframe id="iframe" class="flex-1 w-full" frameborder="0" allowfullscreen></iframe>
+    </div>
+</div>
+
+<script>
+let currentDocs = [];
+let currentIndex = 0;
+
+function openModal(title, docs) {
+    currentDocs = docs;
+    currentIndex = 0;
+    document.getElementById('modal-title').textContent = title;
+    renderTabs();
+    document.getElementById('modal').classList.remove('hidden');
+    document.getElementById('modal').classList.add('flex');
+    switchTab(0);
+}
+
+function renderTabs() {
+    const tabsHTML = currentDocs.map((doc, i) => `
+        <button onclick="switchTab(${i})" id="tab${i}" 
+                class="px-10 py-5 text-lg transition-all ${i === 0 ? 'tab-active' : ''}">
+            ${doc.name}
+        </button>
+    `).join('');
+    document.getElementById('tabs').innerHTML = tabsHTML;
+}
+
+function switchTab(index) {
+    currentIndex = index;
+    document.querySelectorAll('#tabs button').forEach((btn, i) => {
+        btn.classList.toggle('tab-active', i === index);
+    });
+    document.getElementById('iframe').src = currentDocs[index].file;
+}
+
+function openPRDModal() {
+    openModal("PRD", [
+        { name: "🇬🇧 English", file: "fitness_platform_prd_english.pdf" },
+        { name: "🇮🇱 Hebrew",  file: "fitness_platform_prd_hebrew.pdf" }
+    ]);
+}
+
+function openERDModal() {
+    openModal("ERD", [
+        { name: "📄 PDF", file: "fitness_platform_ERD.pdf" },
+        { name: "🎨 Interactive", file: "visual_ERD.html" }
+    ]);
+}
+
+function openUseCaseModal() {
+    openModal("Use Case & PlantUML", [
+        { name: "📄 PDF + PlantUML", file: "use_case_structure_and_plantuml.pdf" },
+        { name: "🎨 Interactive", file: "Interactive Use Case Diagram.html" }
+    ]);
+}
+
+function openSingleDoc(file, title) {
+    openModal(title, [{ name: "", file: file }]);
+}
+
+function closeModal() {
+    document.getElementById('modal').classList.add('hidden');
+    document.getElementById('modal').classList.remove('flex');
+    document.getElementById('iframe').src = '';
+}
+
+function openInNewTab() {
+    window.open(currentDocs[currentIndex].file, '_blank');
+}
+
+function downloadCurrent() {
+    const link = document.createElement('a');
+    link.href = currentDocs[currentIndex].file;
+    link.download = currentDocs[currentIndex].file;
+    link.click();
+}
+
+function toggleFullscreen() {
+    const modal = document.getElementById('modal-content');
+    if (!document.fullscreenElement) {
+        modal.requestFullscreen().catch(() => {});
+    } else {
+        document.exitFullscreen();
+    }
+}
+
+// תיקון הבאג של Fullscreen
+document.addEventListener('fullscreenchange', () => {
+    if (!document.fullscreenElement) {
+        document.getElementById('modal').style.pointerEvents = 'auto';
+    }
+});
+</script>
+</body>
+</html>

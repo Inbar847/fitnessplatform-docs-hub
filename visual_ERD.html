@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ERD Diagram - Fitness Club System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Cytoscape and Dagre layout libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/cytoscape/3.26.0/cytoscape.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/dagre/0.8.5/dagre.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/cytoscape-dagre@2.5.0/cytoscape-dagre.min.js"></script>
+
+    <style>
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8fafc;
+            overflow: hidden; /* Prevent unnecessary scrolling */
+        }
+        #app-container {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            width: 100vw;
+        }
+        #header {
+            background-color: #ffffff;
+            padding: 1rem 2rem;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+            z-index: 10;
+            flex-shrink: 0; /* Prevent header from shrinking */
+        }
+        #cy-container {
+            flex-grow: 1;
+            position: relative;
+            width: 100%;
+            height: 100%;
+            /* Subtle grid background for a professional canvas feel */
+            background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+        #cy {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="app-container">
+        <!-- Header and Legend Area -->
+        <div id="header" class="flex items-center justify-between border-b border-slate-200">
+            <div>
+                <h1 class="text-2xl font-bold text-slate-800">ERD Diagram: Fitness Platform
+</h1>
+                <p class="text-sm text-slate-500 mt-1">Hover over tables to highlight relationships. You can drag and zoom.</p>
+            </div>
+            <div class="hidden sm:block text-left text-sm text-slate-600 bg-slate-50 p-3 rounded-lg border border-slate-200 shadow-sm">
+                <span class="inline-block ms-4"><span class="inline-block bg-amber-100 text-amber-600 text-[10px] font-bold px-1.5 py-0.5 rounded me-1">PK</span> Primary Key</span>
+                <span class="inline-block ms-4"><span class="inline-block bg-blue-100 text-blue-600 text-[10px] font-bold px-1.5 py-0.5 rounded me-1">FK</span> Foreign Key</span>
+                <span class="inline-block"><span class="inline-block bg-emerald-100 text-emerald-600 text-[10px] font-bold px-1.5 py-0.5 rounded me-1">UQ</span> Unique</span>
+            </div>
+        </div>
+
+        <!-- Diagram Canvas Area -->
+        <div id="cy-container">
+            <div id="cy"></div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            // Initialize dagre layout extension
+            if (typeof cytoscapeDagre !== 'undefined') {
+                cytoscape.use(cytoscapeDagre);
+            }
+
+            // 1. Database Schema Data
+            const schema = {
+                Users: [
+                    { name: 'user_id', type: 'INT', const: 'PK' },
+                    { name: 'full_name', type: 'VARCHAR(100)', const: '' },
+                    { name: 'email', type: 'VARCHAR(100)', const: 'UQ' },
+                    { name: 'role', type: 'VARCHAR(20)', const: '' },
+                    { name: 'phone_number', type: 'VARCHAR(20)', const: '' },
+                    { name: 'password_hash', type: 'VARCHAR(255)', const: '' }
+                ],
+                Categories: [
+                    { name: 'category_id', type: 'INT', const: 'PK' },
+                    { name: 'name', type: 'VARCHAR(50)', const: '' },
+                    { name: 'description', type: 'TEXT', const: '' },
+                    { name: 'created_at', type: 'DATETIME', const: '' }
+                ],
+                Classes: [
+                    { name: 'class_id', type: 'INT', const: 'PK' },
+                    { name: 'trainer_id', type: 'INT', const: 'FK' },
+                    { name: 'title', type: 'VARCHAR(100)', const: '' },
+                    { name: 'category_id', type: 'INT', const: 'FK' }
+                ],
+                ClassSessions: [
+                    { name: 'session_id', type: 'INT', const: 'PK' },
+                    { name: 'class_id', type: 'INT', const: 'FK' },
+                    { name: 'start_time', type: 'DATETIME', const: '' },
+                    { name: 'end_time', type: 'DATETIME', const: '' },
+                    { name: 'price', type: 'DECIMAL(10,2)', const: '' },
+                    { name: 'image_url', type: 'VARCHAR(255)', const: '' },
+                    { name: 'capacity', type: 'INT', const: '' }
+                ],
+                Bookings: [
+                    { name: 'booking_id', type: 'INT', const: 'PK' },
+                    { name: 'user_id', type: 'INT', const: 'FK' },
+                    { name: 'session_id', type: 'INT', const: 'FK' },
+                    { name: 'status', type: 'VARCHAR(20)', const: '' },
+                    { name: 'total_price', type: 'DECIMAL(10,2)', const: '' }
+                ],
+                Payments: [
+                    { name: 'payment_id', type: 'INT', const: 'PK' },
+                    { name: 'booking_id', type: 'INT', const: 'FK' },
+                    { name: 'amount', type: 'DECIMAL(10,2)', const: '' },
+                    { name: 'payment_date', type: 'DATETIME', const: '' }
+                ],
+                Waitlist: [
+                    { name: 'waitlist_id', type: 'INT', const: 'PK' },
+                    { name: 'user_id', type: 'INT', const: 'FK' },
+                    { name: 'session_id', type: 'INT', const: 'FK' },
+                    { name: 'created_at', type: 'DATETIME', const: '' }
+                ],
+                Reviews: [
+                    { name: 'review_id', type: 'INT', const: 'PK' },
+                    { name: 'user_id', type: 'INT', const: 'FK' },
+                    { name: 'class_id', type: 'INT', const: 'FK' },
+                    { name: 'rating', type: 'INT', const: '' },
+                    { name: 'comment', type: 'TEXT', const: '' },
+                    { name: 'created_at', type: 'DATETIME', const: '' }
+                ]
+            };
+
+            // 2. Function to generate Table SVG
+            function createTableSVG(tableName, columns) {
+                const width = 280;
+                const rowHeight = 32;
+                const headerHeight = 44;
+                const height = headerHeight + (columns.length * rowHeight) + 8;
+                
+                let svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">
+                    <style>
+                        .header-text { font: bold 16px 'Segoe UI', sans-serif; fill: #ffffff; }
+                        .col-name { font: bold 13px 'Segoe UI', sans-serif; fill: #1e293b; }
+                        .col-type { font: 12px 'Segoe UI Mono', Consolas, monospace; fill: #64748b; }
+                    </style>
+                    <rect width="${width}" height="${height}" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+                    <path d="M 0 8 a 8 8 0 0 1 8 -8 h ${width - 16} a 8 8 0 0 1 8 8 v ${headerHeight - 8} h -${width} z" fill="#0f172a"/>
+                    <text x="${width/2}" y="28" text-anchor="middle" class="header-text">${tableName}</text>
+                `;
+                
+                columns.forEach((col, i) => {
+                    const y = headerHeight + 22 + (i * rowHeight);
+                    let tagHtml = '';
+                    
+                    if (col.const === 'PK') { 
+                        tagHtml = `<rect x="12" y="${y - 12}" width="22" height="16" rx="4" fill="#fef3c7"/>
+                                   <text x="23" y="${y}" text-anchor="middle" font-size="10" font-weight="bold" font-family="sans-serif" fill="#d97706">PK</text>`;
+                    }
+                    else if (col.const === 'FK') { 
+                        tagHtml = `<rect x="12" y="${y - 12}" width="22" height="16" rx="4" fill="#dbeafe"/>
+                                   <text x="23" y="${y}" text-anchor="middle" font-size="10" font-weight="bold" font-family="sans-serif" fill="#2563eb">FK</text>`;
+                    }
+                    else if (col.const === 'UQ') { 
+                        tagHtml = `<rect x="12" y="${y - 12}" width="22" height="16" rx="4" fill="#d1fae5"/>
+                                   <text x="23" y="${y}" text-anchor="middle" font-size="10" font-weight="bold" font-family="sans-serif" fill="#059669">UQ</text>`;
+                    }
+
+                    if (i > 0) {
+                        svg += `<line x1="12" y1="${headerHeight + (i * rowHeight)}" x2="${width - 12}" y2="${headerHeight + (i * rowHeight)}" stroke="#f1f5f9" stroke-width="1"/>`;
+                    }
+
+                    if (tagHtml) {
+                        svg += tagHtml;
+                        svg += `<text x="42" y="${y}" class="col-name">${col.name}</text>`;
+                    } else {
+                        svg += `<text x="16" y="${y}" class="col-name">${col.name}</text>`;
+                    }
+                    
+                    svg += `<text x="${width - 16}" y="${y}" text-anchor="end" class="col-type">${col.type}</text>`;
+                });
+                
+                svg += `</svg>`;
+                return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+            }
+
+            // 3. Create Nodes
+            const cyNodes = Object.keys(schema).map(tableName => {
+                const cols = schema[tableName];
+                return {
+                    data: { 
+                        id: tableName, 
+                        bg: createTableSVG(tableName, cols), 
+                        width: 280, 
+                        height: 44 + (cols.length * 32) + 8 
+                    }
+                };
+            });
+
+            // 4. Create Edges
+            const edgeLabel = '1 : N';
+            const cyEdges = [
+                { data: { id: 'e1', source: 'Users', target: 'Classes', label: edgeLabel } },
+                { data: { id: 'e2', source: 'Users', target: 'Bookings', label: edgeLabel } },
+                { data: { id: 'e3', source: 'Users', target: 'Waitlist', label: edgeLabel } },
+                { data: { id: 'e4', source: 'Users', target: 'Reviews', label: edgeLabel } },
+                { data: { id: 'e5', source: 'Categories', target: 'Classes', label: edgeLabel } },
+                { data: { id: 'e6', source: 'Classes', target: 'ClassSessions', label: edgeLabel } },
+                { data: { id: 'e7', source: 'Classes', target: 'Reviews', label: edgeLabel } },
+                { data: { id: 'e8', source: 'ClassSessions', target: 'Bookings', label: edgeLabel } },
+                { data: { id: 'e9', source: 'ClassSessions', target: 'Waitlist', label: edgeLabel } },
+                { data: { id: 'e10', source: 'Bookings', target: 'Payments', label: edgeLabel } }
+            ];
+
+            // 5. Initialize Graph
+            var cy = cytoscape({
+                container: document.getElementById('cy'),
+                elements: [...cyNodes, ...cyEdges],
+
+                style: [
+                    {
+                        selector: 'node',
+                        style: {
+                            'width': 'data(width)',
+                            'height': 'data(height)',
+                            'shape': 'rectangle',
+                            'background-color': 'transparent',
+                            'background-image': 'data(bg)',
+                            'background-fit': 'contain',
+                            'shadow-blur': 15,
+                            'shadow-color': '#000000',
+                            'shadow-opacity': 0.1,
+                            'shadow-offset-y': 5,
+                            'transition-property': 'opacity',
+                            'transition-duration': '0.3s'
+                        }
+                    },
+                    {
+                        selector: 'edge',
+                        style: {
+                            'width': 2,
+                            'line-color': '#94a3b8',
+                            'target-arrow-color': '#94a3b8',
+                            'target-arrow-shape': 'triangle',
+                            'curve-style': 'taxi',
+                            'taxi-direction': 'horizontal',
+                            'taxi-turn': 20,
+                            
+                            'label': 'data(label)',
+                            'font-size': '12px',
+                            'font-weight': 'bold',
+                            'font-family': 'Segoe UI, sans-serif',
+                            'color': '#475569',
+                            'text-background-color': '#ffffff',
+                            'text-background-opacity': 1,
+                            'text-background-padding': '4px',
+                            'text-background-shape': 'roundrectangle',
+                            'text-border-color': '#cbd5e1',
+                            'text-border-width': 1,
+
+                            'transition-property': 'line-color, target-arrow-color, width, opacity, color, text-border-color',
+                            'transition-duration': '0.2s',
+                            'z-index': 1
+                        }
+                    },
+                    {
+                        selector: '.dimmed',
+                        style: {
+                            'opacity': 0.2
+                        }
+                    },
+                    {
+                        selector: 'edge.highlighted',
+                        style: {
+                            'line-color': '#3b82f6',
+                            'target-arrow-color': '#3b82f6',
+                            'width': 4,
+                            'z-index': 100,
+                            'opacity': 1,
+                            'color': '#1d4ed8', 
+                            'text-border-color': '#3b82f6',
+                            'text-border-width': 2
+                        }
+                    }
+                ],
+
+                layout: {
+                    name: 'dagre',
+                    rankDir: 'LR',
+                    nodeSep: 60,
+                    rankSep: 250,
+                    fit: true,
+                    padding: 50
+                },
+                
+                userZoomingEnabled: true,
+                userPanningEnabled: true,
+                boxSelectionEnabled: false
+            });
+
+            // Focus Mode Interaction
+            cy.on('mouseover', 'node', function(event) {
+                var node = event.target;
+                document.getElementById('cy').style.cursor = 'pointer';
+
+                var connectedEdges = node.connectedEdges();
+                var connectedNodes = connectedEdges.connectedNodes().add(node);
+
+                cy.elements().difference(connectedNodes).difference(connectedEdges).addClass('dimmed');
+                connectedEdges.addClass('highlighted');
+            });
+
+            cy.on('mouseout', 'node', function(event) {
+                document.getElementById('cy').style.cursor = 'default';
+                cy.elements().removeClass('dimmed highlighted');
+            });
+            
+            cy.on('dblclick', function(event) {
+                if(event.target === cy){
+                    cy.fit(cy.elements(), 50);
+                }
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Use Case Diagram</title>
+    
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Load React and ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    
+    <!-- Load Babel for JSX compilation in the browser -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+<body class="bg-slate-100">
+    <!-- This is where the React app will be rendered -->
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useMemo } = React;
+
+        // --- INLINE ICONS (Replacing lucide-react imports for standalone HTML) ---
+        const Shield = ({ size = 24, className = "" }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg>
+        );
+        const Activity = ({ size = 24, className = "" }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/></svg>
+        );
+        const User = ({ size = 24, className = "" }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        );
+        const Dumbbell = ({ size = 24, className = "" }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                <line x1="2" y1="12" x2="22" y2="12"></line>
+                <rect x="4" y="6" width="4" height="12" rx="1"></rect>
+                <rect x="16" y="6" width="4" height="12" rx="1"></rect>
+            </svg>
+        );
+
+        const InteractiveUML = () => {
+          const [hoveredId, setHoveredId] = useState(null);
+
+          // --- DATA STRUCTURE ---
+          const nodes = [
+            // Actors
+            { id: 'admin', type: 'actor', x: 80, y: 100, label: 'Admin', icon: Shield, theme: 'purple' },
+            { id: 'trainer', type: 'actor', x: 80, y: 300, label: 'Trainer', icon: Activity, theme: 'emerald' },
+            { id: 'guest', type: 'actor', x: 80, y: 470, label: 'Guest', icon: User, theme: 'slate' },
+            { id: 'trainee', type: 'actor', x: 80, y: 640, label: 'Trainee', icon: Dumbbell, theme: 'blue' },
+
+            // Admin Use Cases
+            { id: 'manage_users', type: 'uc', x: 320, y: 70, label: 'Manage Users', theme: 'purple' },
+            { id: 'manage_platform', type: 'uc', x: 320, y: 130, label: 'Manage Platform', theme: 'purple' },
+            { id: 'monitor', type: 'uc', x: 560, y: 100, label: 'Monitor Activity', theme: 'purple' },
+            { id: 'analytics', type: 'uc', x: 560, y: 160, label: 'View Analytics', theme: 'purple' },
+
+            // Trainer Use Cases
+            { id: 'create_class', type: 'uc', x: 320, y: 240, label: 'Create Class', theme: 'emerald' },
+            { id: 'sessions', type: 'uc', x: 560, y: 240, label: 'Create Class Sessions', theme: 'emerald' },
+            { id: 'manage_class', type: 'uc', x: 320, y: 320, label: 'Manage Classes', theme: 'emerald' },
+            { id: 'participants', type: 'uc', x: 560, y: 280, label: 'Manage Participants', theme: 'emerald' },
+            { id: 'trainer_waitlist', type: 'uc', x: 560, y: 320, label: 'View Waitlist', theme: 'emerald' },
+            { id: 'stats', type: 'uc', x: 560, y: 360, label: 'View Statistics', theme: 'emerald' },
+
+            // Guest Use Cases
+            { id: 'auth', type: 'uc', x: 320, y: 440, label: 'Register / Login', theme: 'slate' },
+            { id: 'search', type: 'uc', x: 320, y: 500, label: 'Search Classes', theme: 'slate' },
+
+            // Trainee Use Cases
+            { id: 'view_class', type: 'uc', x: 560, y: 500, label: 'View Class Details', theme: 'blue' },
+            { id: 'book', type: 'uc', x: 780, y: 500, label: 'Book Class Session', theme: 'blue' },
+            { id: 'waitlist', type: 'uc', x: 1000, y: 460, label: 'Join Waitlist', theme: 'blue' },
+            { id: 'payment', type: 'uc', x: 1000, y: 540, label: 'Make Payment', theme: 'blue' },
+            
+            { id: 'profile', type: 'uc', x: 320, y: 580, label: 'View Profile', theme: 'blue' },
+            { id: 'history', type: 'uc', x: 320, y: 640, label: 'View Booking History', theme: 'blue' },
+            { id: 'review', type: 'uc', x: 560, y: 640, label: 'Leave Review', theme: 'blue' },
+            { id: 'upcoming', type: 'uc', x: 320, y: 700, label: 'View Upcoming Classes', theme: 'blue' },
+          ];
+
+          const edges = [
+            // Inheritance
+            { id: 'e_inherit', source: 'trainee', target: 'guest', type: 'inherit' },
+
+            // Admin
+            { id: 'e1', source: 'admin', target: 'manage_users', type: 'assoc' },
+            { id: 'e2', source: 'admin', target: 'manage_platform', type: 'assoc' },
+            { id: 'e3', source: 'monitor', target: 'manage_platform', type: 'extend', label: '<<extend>>' },
+            { id: 'e4', source: 'analytics', target: 'manage_platform', type: 'extend', label: '<<extend>>' },
+
+            // Trainer
+            { id: 'e5', source: 'trainer', target: 'create_class', type: 'assoc' },
+            { id: 'e6', source: 'trainer', target: 'manage_class', type: 'assoc' },
+            { id: 'e7', source: 'sessions', target: 'manage_class', type: 'extend', label: '<<extend>>' },
+            { id: 'e8', source: 'participants', target: 'manage_class', type: 'extend', label: '<<extend>>' },
+            { id: 'e9', source: 'trainer_waitlist', target: 'manage_class', type: 'extend', label: '<<extend>>' },
+            { id: 'e10', source: 'stats', target: 'manage_class', type: 'extend', label: '<<extend>>' },
+
+            // Guest
+            { id: 'e11', source: 'guest', target: 'auth', type: 'assoc' },
+            { id: 'e12', source: 'guest', target: 'search', type: 'assoc' },
+
+            // Trainee
+            { id: 'e13', source: 'trainee', target: 'view_class', type: 'assoc' },
+            { id: 'e14', source: 'trainee', target: 'book', type: 'assoc' },
+            { id: 'e16', source: 'trainee', target: 'profile', type: 'assoc' },
+            { id: 'e17', source: 'trainee', target: 'history', type: 'assoc' },
+            { id: 'e18', source: 'trainee', target: 'upcoming', type: 'assoc' },
+
+            // Trainee Sub-relations
+            { id: 'e20', source: 'view_class', target: 'search', type: 'extend', label: '<<extend>>' },
+            { id: 'e21', source: 'book', target: 'view_class', type: 'extend', label: '<<extend>>' },
+            { id: 'e22', source: 'waitlist', target: 'book', type: 'extend', label: '<<extend>>' },
+            { id: 'e23', source: 'review', target: 'history', type: 'extend', label: '<<extend>>' },
+            { id: 'e24', source: 'book', target: 'payment', type: 'include', label: '<<include>>' },
+          ];
+
+          // --- LOGIC ---
+          const activeElements = useMemo(() => {
+            if (!hoveredId) return { nodes: new Set(nodes.map(n => n.id)), edges: new Set(edges.map(e => e.id)) };
+
+            const activeNodes = new Set();
+            const activeEdges = new Set();
+            const isActor = nodes.find(n => n.id === hoveredId)?.type === 'actor';
+
+            // HELPER: Get all actors who inherit FROM this actorset
+            const expandActors = (actorsSet) => {
+              const expanded = new Set(actorsSet);
+              let queue = Array.from(actorsSet);
+              while(queue.length > 0) {
+                const curr = queue.pop();
+                edges.forEach(e => {
+                  if (e.target === curr && e.type === 'inherit') {
+                    if (!expanded.has(e.source)) {
+                      expanded.add(e.source);
+                      queue.push(e.source);
+                    }
+                  }
+                });
+              }
+              return expanded;
+            };
+
+            // HELPER: Get all parent actors this actor inherits from
+            const getParentActors = (actorId) => {
+              const parents = new Set([actorId]);
+              let queue = [actorId];
+              while(queue.length > 0) {
+                const curr = queue.pop();
+                edges.forEach(e => {
+                  if (e.source === curr && e.type === 'inherit') {
+                    if (!parents.has(e.target)) {
+                      parents.add(e.target);
+                      queue.push(e.target);
+                    }
+                  }
+                });
+              }
+              return parents;
+            };
+
+            // HELPER: Recursively find which Actors have permission to execute a Use Case
+            const getOwners = (ucId) => {
+              const directOwners = new Set();
+              edges.forEach(e => {
+                if (e.target === ucId && e.type === 'assoc') directOwners.add(e.source);
+              });
+
+              // --- חוק מיוחד ---
+              if (ucId === 'view_class') {
+                directOwners.add('guest');
+              }
+              // -----------------
+
+              if (directOwners.size > 0) return expandActors(directOwners);
+
+              const baseOwners = new Set();
+              edges.forEach(e => {
+                if (e.source === ucId && e.type === 'extend') {
+                  getOwners(e.target).forEach(o => baseOwners.add(o));
+                }
+                if (e.target === ucId && e.type === 'include') {
+                  getOwners(e.source).forEach(o => baseOwners.add(o));
+                }
+              });
+              return expandActors(baseOwners);
+            };
+
+            if (isActor) {
+              // ACTOR HOVER
+              const activeActors = getParentActors(hoveredId);
+              
+              const activeUCs = new Set();
+              edges.forEach(e => {
+                if (e.type === 'assoc' && activeActors.has(e.source)) {
+                  activeUCs.add(e.target);
+                  activeEdges.add(e.id);
+                }
+              });
+              
+              edges.forEach(e => {
+                if (e.type === 'inherit' && activeActors.has(e.source) && activeActors.has(e.target)) {
+                  activeEdges.add(e.id);
+                }
+              });
+
+              activeActors.forEach(a => activeNodes.add(a));
+              activeUCs.forEach(u => activeNodes.add(u));
+
+            } else {
+              // USE CASE HOVER
+              const activeActors = getOwners(hoveredId);
+              const activeUCs = new Set([hoveredId]);
+              
+              edges.forEach(e => {
+                if (e.source === hoveredId && e.type === 'extend') {
+                  activeUCs.add(e.target);
+                  activeEdges.add(e.id);
+                }
+                if (e.target === hoveredId && e.type === 'include') {
+                  activeUCs.add(e.source);
+                  activeEdges.add(e.id);
+                }
+              });
+
+              edges.forEach(e => {
+                if (e.target === hoveredId && e.type === 'extend') { 
+                  const sourceOwners = getOwners(e.source);
+                  if ([...sourceOwners].some(actor => activeActors.has(actor))) {
+                    activeUCs.add(e.source);
+                    activeEdges.add(e.id);
+                  }
+                }
+                if (e.source === hoveredId && e.type === 'include') { 
+                  const targetOwners = getOwners(e.target);
+                  if ([...targetOwners].some(actor => activeActors.has(actor))) {
+                    activeUCs.add(e.target);
+                    activeEdges.add(e.id);
+                  }
+                }
+              });
+
+              edges.forEach(e => {
+                if (e.type === 'assoc' && activeActors.has(e.source) && activeUCs.has(e.target)) {
+                  activeEdges.add(e.id);
+                }
+                if (e.type === 'inherit' && activeActors.has(e.source) && activeActors.has(e.target)) {
+                  activeEdges.add(e.id);
+                }
+              });
+
+              activeActors.forEach(a => activeNodes.add(a));
+              activeUCs.forEach(u => activeNodes.add(u));
+            }
+
+            return { nodes: activeNodes, edges: activeEdges };
+          }, [hoveredId]);
+
+          // Generate SVG path mapping
+          const getEdgePath = (edge) => {
+            const source = nodes.find(n => n.id === edge.source);
+            const target = nodes.find(n => n.id === edge.target);
+
+            const srcRx = source.type === 'actor' ? 40 : 85;
+            const srcRy = source.type === 'actor' ? 40 : 22;
+            const tgtRx = target.type === 'actor' ? 40 : 85;
+            const tgtRy = target.type === 'actor' ? 40 : 22;
+
+            let x1 = source.x, y1 = source.y;
+            let x2 = target.x, y2 = target.y;
+
+            if (source.x < target.x) { x1 += srcRx; x2 -= tgtRx; }
+            else if (source.x > target.x) { x1 -= srcRx; x2 += tgtRx; }
+
+            if (source.x === target.x) {
+              if (source.y < target.y) { y1 += srcRy; y2 -= tgtRy; }
+              else if (source.y > target.y) { y1 -= srcRy; y2 += tgtRy; }
+              return { path: `M ${x1} ${y1} L ${x2} ${y2}`, midX: x1, midY: (y1 + y2) / 2 };
+            }
+
+            const ctrlX = (x1 + x2) / 2;
+            return { 
+              path: `M ${x1} ${y1} C ${ctrlX} ${y1}, ${ctrlX} ${y2}, ${x2} ${y2}`,
+              midX: ctrlX,
+              midY: (y1 + y2) / 2
+            };
+          };
+
+          const themeStyles = {
+            purple: { bg: 'bg-purple-50', border: 'border-purple-400', text: 'text-purple-800', active: 'shadow-purple-200' },
+            emerald: { bg: 'bg-emerald-50', border: 'border-emerald-400', text: 'text-emerald-800', active: 'shadow-emerald-200' },
+            slate: { bg: 'bg-slate-50', border: 'border-slate-400', text: 'text-slate-800', active: 'shadow-slate-200' },
+            blue: { bg: 'bg-blue-50', border: 'border-blue-400', text: 'text-blue-800', active: 'shadow-blue-200' },
+          };
+
+          return (
+            <div className="min-h-screen bg-slate-100 p-4 md:p-8 font-sans">
+              <div className="max-w-[1150px] mx-auto bg-white rounded-3xl shadow-xl border border-slate-200 overflow-hidden relative">
+                
+                {/* Header Section */}
+                <div className="p-6 border-b border-slate-100 bg-slate-50/50">
+                  <h1 className="text-2xl font-bold text-slate-800">Interactive Use Case Diagram</h1>
+                  <p className="text-slate-500 text-sm mt-1">
+                    Hover over any Actor or Use Case to reveal its specific flow and relationships.
+                  </p>
+                </div>
+
+                {/* Interactive Canvas Area */}
+                <div className="relative w-full overflow-auto bg-white" style={{ height: '780px' }}>
+                  <div className="absolute top-0 left-0 w-[1100px] h-[780px]">
+
+                    {/* System Boundary Box */}
+                    <div className="absolute border-2 border-dashed border-slate-300 bg-slate-50/30 rounded-3xl z-0 pointer-events-none"
+                         style={{ left: '200px', top: '30px', width: '890px', height: '720px' }}>
+                      <span className="absolute top-4 right-6 text-xl font-black tracking-widest text-slate-300 uppercase">System</span>
+                    </div>
+
+                    {/* SVG Layer for Lines */}
+                    <svg className="absolute inset-0 w-full h-full z-10 pointer-events-none">
+                      <defs>
+                        <marker id="arrow-assoc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                          <path d="M 0 0 L 10 5 L 0 10 z" fill="#94a3b8" />
+                        </marker>
+                        <marker id="arrow-extend" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                          <path d="M 0 0 L 10 5 L 0 10" fill="none" stroke="#64748b" strokeWidth="1.5" />
+                        </marker>
+                        <marker id="arrow-inherit" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+                          <path d="M 0 0 L 10 5 L 0 10 z" fill="white" stroke="#3b82f6" strokeWidth="1.5" />
+                        </marker>
+                      </defs>
+
+                      {edges.map(edge => {
+                        const isActive = activeElements.edges.has(edge.id);
+                        const isFaded = hoveredId && !isActive;
+                        const { path } = getEdgePath(edge);
+
+                        let strokeStyle = "stroke-slate-300";
+                        let strokeWidth = "2";
+                        let strokeDash = "none";
+                        let markerEnd = "url(#arrow-assoc)";
+
+                        if (edge.type === 'extend' || edge.type === 'include') {
+                          strokeDash = "6,6";
+                          markerEnd = "url(#arrow-extend)";
+                          if (isActive && hoveredId) strokeStyle = "stroke-slate-600";
+                        } else if (edge.type === 'inherit') {
+                          strokeStyle = isActive && hoveredId ? "stroke-blue-500" : "stroke-blue-300";
+                          markerEnd = "url(#arrow-inherit)";
+                        } else {
+                          if (isActive && hoveredId) strokeStyle = "stroke-slate-500";
+                        }
+
+                        return (
+                          <path
+                            key={edge.id}
+                            d={path}
+                            fill="none"
+                            strokeWidth={isActive && hoveredId ? "2.5" : strokeWidth}
+                            strokeDasharray={strokeDash}
+                            className={`transition-all duration-300 ${strokeStyle} ${isFaded ? 'opacity-20' : 'opacity-100'}`}
+                            markerEnd={markerEnd}
+                          />
+                        );
+                      })}
+                    </svg>
+
+                    {/* Edge Text Labels (DOM layer for better rendering) */}
+                    {edges.map(edge => {
+                      if (!edge.label) return null;
+                      const isActive = activeElements.edges.has(edge.id);
+                      const isFaded = hoveredId && !isActive;
+                      const { midX, midY } = getEdgePath(edge);
+
+                      return (
+                        <div
+                          key={`label-${edge.id}`}
+                          className={`absolute z-20 transition-all duration-300 pointer-events-none -translate-x-1/2 -translate-y-1/2
+                            bg-white/95 px-1.5 py-0.5 rounded text-[10px] font-mono tracking-tighter border border-slate-100
+                            ${isActive && hoveredId ? 'text-slate-800 font-bold shadow-sm' : 'text-slate-400'}
+                            ${isFaded ? 'opacity-10' : 'opacity-100'}
+                          `}
+                          style={{ left: midX, top: midY }}
+                        >
+                          {edge.label}
+                        </div>
+                      );
+                    })}
+
+                    {/* Nodes Layer */}
+                    {nodes.map(node => {
+                      const isActive = activeElements.nodes.has(node.id);
+                      const isFaded = hoveredId && !isActive;
+                      const theme = themeStyles[node.theme];
+                      const isActor = node.type === 'actor';
+
+                      return (
+                        <div
+                          key={node.id}
+                          onMouseEnter={() => setHoveredId(node.id)}
+                          onMouseLeave={() => setHoveredId(null)}
+                          className={`absolute z-30 flex flex-col items-center justify-center transition-all duration-300 cursor-pointer -translate-x-1/2 -translate-y-1/2
+                            ${isFaded ? 'opacity-20 scale-95' : 'opacity-100 scale-100'}
+                            ${isActive && hoveredId ? `shadow-lg ${theme.active} scale-105 z-40` : ''}
+                          `}
+                          style={{ left: node.x, top: node.y }}
+                        >
+                          {isActor ? (
+                            <div className="flex flex-col items-center group">
+                              <div className={`w-16 h-16 rounded-full border-4 flex items-center justify-center bg-white ${theme.border} ${theme.text}`}>
+                                <node.icon size={32} />
+                              </div>
+                              <span className={`mt-2 font-bold text-sm bg-white px-2 py-0.5 rounded-full border border-slate-200 shadow-sm ${theme.text}`}>
+                                {node.label}
+                              </span>
+                            </div>
+                          ) : (
+                            <div className={`h-11 px-5 rounded-full border-2 flex items-center justify-center bg-white text-sm font-semibold shadow-sm
+                              ${theme.border} ${theme.text}
+                            `}>
+                              {node.label}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                    
+                  </div>
+                </div>
+              </div>
+            </div>
+          );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<InteractiveUML />);
+    </script>
+</body>
+</html>

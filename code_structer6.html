@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fitness Platform Architecture - Premium White</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+        
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            background-color: #ffffff !important;
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(99, 102, 241, 0.03), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(16, 185, 129, 0.03), transparent 25%);
+        }
+
+        .folder-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            opacity: 0;
+            transform: translateY(-5px);
+        }
+
+        .folder-content.open {
+            max-height: 2500px;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .chevron-icon {
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .chevron-icon.open {
+            transform: rotate(90deg);
+        }
+
+        /* עיצוב פרימיום לכרטיס המרכזי עם צל רך וצבעוני */
+        .main-card {
+            background: #ffffff;
+            border: 1px solid rgba(226, 232, 240, 0.8);
+            box-shadow: 0 20px 40px -15px rgba(99, 102, 241, 0.05), 
+                        0 0 20px 0 rgba(0, 0, 0, 0.02);
+        }
+
+        .tree-line {
+            position: relative;
+        }
+
+        .tree-line::before {
+            content: '';
+            position: absolute;
+            left: -1px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: linear-gradient(to bottom, transparent, rgba(226, 232, 240, 0.6) 5%, rgba(226, 232, 240, 0.6) 95%, transparent);
+            border-radius: 4px;
+        }
+
+        /* אפקט ריחוף יוקרתי לשורות הקבצים */
+        .node-hover {
+            border: 1px solid transparent;
+        }
+        
+        .node-hover:hover {
+            background-color: #fcfcfd;
+            border-color: rgba(226, 232, 240, 0.6);
+            box-shadow: 0 4px 12px -4px rgba(0, 0, 0, 0.03);
+            transform: translateX(6px) scale(1.005);
+        }
+
+        .feature-card {
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px -10px rgba(99, 102, 241, 0.1);
+        }
+    </style>
+</head>
+<body class="min-h-screen p-6 md:p-12 relative overflow-x-hidden">
+    <!-- רקע דקורטיבי עדין מאוד מאחור -->
+    <div class="absolute top-0 right-0 w-[800px] h-[600px] bg-gradient-to-bl from-indigo-50/50 to-transparent rounded-full blur-3xl -z-10 pointer-events-none opacity-50"></div>
+    <div class="absolute bottom-0 left-0 w-[600px] h-[600px] bg-gradient-to-tr from-emerald-50/50 to-transparent rounded-full blur-3xl -z-10 pointer-events-none opacity-50"></div>
+
+    <div class="max-w-5xl mx-auto">
+        <!-- Header Section -->
+        <header class="mb-14 flex flex-col md:flex-row md:items-end justify-between gap-8">
+            <div class="space-y-3 relative">
+                <div class="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-white text-indigo-600 text-[11px] font-bold tracking-widest uppercase mb-2 border border-indigo-100 shadow-sm shadow-indigo-100/50">
+                    <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                    <span>Architecture Overview</span>
+                </div>
+                <h1 class="text-4xl md:text-5xl font-extrabold text-slate-900 tracking-tight leading-tight">
+                    Fitness Platform <br/>
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 via-blue-500 to-emerald-500">Core Structure</span>
+                </h1>
+                <p class="text-slate-500 text-lg max-w-xl font-medium leading-relaxed">
+                    A comprehensive visual guide to the project's folder hierarchy, components, and technology stack.
+                </p>
+            </div>
+            
+            <div class="flex flex-col sm:flex-row gap-4">
+                <div class="group flex items-center gap-3.5 px-5 py-3.5 rounded-2xl bg-white border border-slate-100 shadow-[0_8px_16px_-6px_rgba(0,0,0,0.03)] transition-all hover:shadow-[0_12px_24px_-8px_rgba(0,0,0,0.06)] hover:border-blue-100">
+                    <div class="p-2.5 rounded-xl bg-gradient-to-br from-blue-50 to-indigo-50 group-hover:scale-110 transition-transform duration-300">
+                        <i data-lucide="zap" class="w-5 h-5 text-blue-600"></i>
+                    </div>
+                    <div>
+                        <p class="text-[10px] text-slate-400 uppercase font-black tracking-widest mb-0.5">Frontend</p>
+                        <p class="text-sm font-extrabold text-slate-800">React + TS</p>
+                    </div>
+                </div>
+                <div class="group flex items-center gap-3.5 px-5 py-3.5 rounded-2xl bg-white border border-slate-100 shadow-[0_8px_16px_-6px_rgba(0,0,0,0.03)] transition-all hover:shadow-[0_12px_24px_-8px_rgba(0,0,0,0.06)] hover:border-emerald-100">
+                    <div class="p-2.5 rounded-xl bg-gradient-to-br from-emerald-50 to-teal-50 group-hover:scale-110 transition-transform duration-300">
+                        <i data-lucide="shield-check" class="w-5 h-5 text-emerald-600"></i>
+                    </div>
+                    <div>
+                        <p class="text-[10px] text-slate-400 uppercase font-black tracking-widest mb-0.5">Backend</p>
+                        <p class="text-sm font-extrabold text-slate-800">FastAPI</p>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Explorer Container -->
+        <main class="relative">
+            <div class="main-card rounded-[2rem] overflow-hidden relative z-10">
+                <!-- Toolbar -->
+                <div class="bg-white border-b border-slate-100 px-8 py-5 flex items-center justify-between">
+                    <div class="flex items-center gap-5">
+                        <div class="flex gap-2.5 hover:opacity-80 transition-opacity cursor-pointer">
+                            <div class="w-3.5 h-3.5 rounded-full bg-[#FF5F56] shadow-sm shadow-[#FF5F56]/30"></div>
+                            <div class="w-3.5 h-3.5 rounded-full bg-[#FFBD2E] shadow-sm shadow-[#FFBD2E]/30"></div>
+                            <div class="w-3.5 h-3.5 rounded-full bg-[#27C93F] shadow-sm shadow-[#27C93F]/30"></div>
+                        </div>
+                        <div class="h-5 w-px bg-slate-200 mx-1"></div>
+                        <div class="flex items-center gap-2.5 px-3 py-1.5 rounded-lg bg-slate-50 text-sm font-bold text-slate-600 border border-slate-100">
+                            <i data-lucide="folder-code" class="w-4 h-4 text-indigo-500"></i>
+                            <span class="tracking-wide">fitness-platform</span>
+                        </div>
+                    </div>
+                    <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-50/50 border border-emerald-100/50 text-[11px] font-bold text-emerald-600 uppercase tracking-widest">
+                        <div class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></div>
+                        Stable Build
+                    </div>
+                </div>
+                
+                <!-- Content Area -->
+                <div id="explorer-root" class="p-8 md:p-10 bg-[#fefefe] min-h-[500px]">
+                    <!-- The tree will be rendered here dynamically -->
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer Legend -->
+        <footer class="mt-12 grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="feature-card p-7 rounded-[2rem] bg-white border border-slate-100 hover:border-blue-200 group relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-24 h-24 bg-blue-50 rounded-bl-full -z-10 transition-transform group-hover:scale-125"></div>
+                <div class="w-12 h-12 rounded-2xl bg-white shadow-sm border border-slate-100 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform duration-300">
+                    <i data-lucide="component" class="w-6 h-6 text-blue-600"></i>
+                </div>
+                <h3 class="text-lg font-extrabold text-slate-900 mb-2">Modular UI</h3>
+                <p class="text-sm text-slate-500 leading-relaxed font-medium">
+                    Strict separation of concerns using the Container-Component pattern for high scalability.
+                </p>
+            </div>
+            
+            <div class="feature-card p-7 rounded-[2rem] bg-white border border-slate-100 hover:border-emerald-200 group relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-24 h-24 bg-emerald-50 rounded-bl-full -z-10 transition-transform group-hover:scale-125"></div>
+                <div class="w-12 h-12 rounded-2xl bg-white shadow-sm border border-slate-100 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform duration-300">
+                    <i data-lucide="cpu" class="w-6 h-6 text-emerald-600"></i>
+                </div>
+                <h3 class="text-lg font-extrabold text-slate-900 mb-2">Async Backend</h3>
+                <p class="text-sm text-slate-500 leading-relaxed font-medium">
+                    High-performance FastAPI endpoints with asynchronous database operations and logic.
+                </p>
+            </div>
+
+            <div class="feature-card p-7 rounded-[2rem] bg-white border border-slate-100 hover:border-indigo-200 group relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-24 h-24 bg-indigo-50 rounded-bl-full -z-10 transition-transform group-hover:scale-125"></div>
+                <div class="w-12 h-12 rounded-2xl bg-white shadow-sm border border-slate-100 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform duration-300">
+                    <i data-lucide="layers" class="w-6 h-6 text-indigo-600"></i>
+                </div>
+                <h3 class="text-lg font-extrabold text-slate-900 mb-2">Dockerized</h3>
+                <p class="text-sm text-slate-500 leading-relaxed font-medium">
+                    Containerized services orchestration ensuring consistency across dev, staging and production.
+                </p>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        const structure = {
+            name: "fitness-classes-platform",
+            type: "root",
+            children: [
+                {
+                    name: "client (React + TypeScript)",
+                    type: "folder",
+                    tech: "Frontend",
+                    icon: "monitor",
+                    iconClass: "text-blue-600",
+                    children: [
+                        {
+                            name: "src",
+                            type: "folder",
+                            children: [
+                                {
+                                    name: "components",
+                                    type: "folder",
+                                    children: [
+                                        { name: "Button.tsx", type: "file" },
+                                        { name: "Modal.tsx", type: "file" },
+                                        { name: "Avatar.tsx", type: "file" },
+                                    ]
+                                },
+                                {
+                                    name: "pages",
+                                    type: "folder",
+                                    children: [
+                                        {
+                                            name: "ClassesList",
+                                            type: "folder",
+                                            children: [
+                                                {
+                                                    name: "container",
+                                                    type: "folder",
+                                                    children: [{ name: "ClassesListContainer.tsx", type: "file" }]
+                                                },
+                                                {
+                                                    name: "components",
+                                                    type: "folder",
+                                                    children: [
+                                                        { name: "ClassesGrid.tsx", type: "file" },
+                                                        { name: "ClassCard.tsx", type: "file" },
+                                                    ]
+                                                }
+                                            ]
+                                        },
+                                        {
+                                            name: "ClassDetails",
+                                            type: "folder",
+                                            children: [
+                                                {
+                                                    name: "container",
+                                                    type: "folder",
+                                                    children: [{ name: "ClassDetailsContainer.tsx", type: "file" }]
+                                                },
+                                                {
+                                                    name: "components",
+                                                    type: "folder",
+                                                    children: [
+                                                        { name: "ClassInfo.tsx", type: "file" },
+                                                        { name: "BookingButton.tsx", type: "file" },
+                                                    ]
+                                                }
+                                            ]
+                                        },
+                                        {
+                                            name: "TrainerDashboard",
+                                            type: "folder",
+                                            children: [
+                                                {
+                                                    name: "container",
+                                                    type: "folder",
+                                                    children: [{ name: "TrainerDashboardContainer.tsx", type: "file" }]
+                                                },
+                                                {
+                                                    name: "components",
+                                                    type: "folder",
+                                                    children: [
+                                                        { name: "TrainerClassesTable.tsx", type: "file" },
+                                                        { name: "ParticipantsList.tsx", type: "file" },
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                },
+                                {
+                                    name: "services",
+                                    type: "folder",
+                                    children: [{ name: "api.ts", type: "file" }]
+                                },
+                                {
+                                    name: "types",
+                                    type: "folder",
+                                    children: [{ name: "index.ts", type: "file" }]
+                                },
+                                {
+                                    name: "hooks",
+                                    type: "folder",
+                                    children: [{ name: "useAuth.ts", type: "file" }]
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    name: "server (FastAPI + Python)",
+                    type: "folder",
+                    tech: "Backend",
+                    icon: "server",
+                    iconClass: "text-emerald-600",
+                    children: [
+                        {
+                            name: "app",
+                            type: "folder",
+                            children: [
+                                {
+                                    name: "api",
+                                    type: "folder",
+                                    children: [
+                                        {
+                                            name: "routers",
+                                            type: "folder",
+                                            children: [
+                                                { name: "classes.py", type: "file" },
+                                                { name: "bookings.py", type: "file" },
+                                                { name: "users.py", type: "file" },
+                                            ]
+                                        }
+                                    ]
+                                },
+                                {
+                                    name: "services",
+                                    type: "folder",
+                                    children: [
+                                        { name: "classes_service.py", type: "file" },
+                                        { name: "booking_service.py", type: "file" },
+                                        { name: "auth_service.py", type: "file" },
+                                    ]
+                                },
+                                {
+                                    name: "models",
+                                    type: "folder",
+                                    children: [{ name: "db_models.py", type: "file" }]
+                                },
+                                {
+                                    name: "schemas",
+                                    type: "folder",
+                                    children: [{ name: "pydantic_models.py", type: "file" }]
+                                },
+                                {
+                                    name: "database",
+                                    type: "folder",
+                                    children: [{ name: "database.py", type: "file" }]
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    name: "docker",
+                    type: "folder",
+                    tech: "Infrastructure",
+                    icon: "container",
+                    iconClass: "text-indigo-600",
+                    children: [
+                        { name: "docker-compose.yml", type: "file" }
+                    ]
+                }
+            ]
+        };
+
+        function getFileIcon(name) {
+            if (name.endsWith('.tsx') || name.endsWith('.ts')) return 'file-code-2';
+            if (name.endsWith('.py')) return 'binary';
+            if (name.endsWith('.yml')) return 'settings-2';
+            return 'file';
+        }
+
+        function getFileColor(name) {
+            if (name.endsWith('.tsx') || name.endsWith('.ts')) return 'text-blue-600';
+            if (name.endsWith('.py')) return 'text-emerald-600';
+            if (name.endsWith('.yml')) return 'text-orange-500';
+            return 'text-slate-500';
+        }
+
+        function createNode(node, depth = 0) {
+            const container = document.createElement('div');
+            container.className = 'select-none';
+
+            const isFolder = node.children && node.children.length > 0;
+            const isOpen = depth < 2;
+
+            const item = document.createElement('div');
+            item.className = `group flex items-center py-2.5 px-5 rounded-[1rem] cursor-pointer transition-all duration-300 node-hover mb-1`;
+            item.style.paddingLeft = `${depth * 1.75 + 1.5}rem`;
+
+            const contentWrapper = document.createElement('div');
+            contentWrapper.className = 'flex items-center flex-1 min-w-0';
+
+            if (isFolder) {
+                const chevron = document.createElement('i');
+                chevron.setAttribute('data-lucide', 'chevron-right');
+                chevron.className = `w-4 h-4 mr-3.5 text-slate-400 group-hover:text-indigo-500 chevron-icon ${isOpen ? 'open' : ''}`;
+                contentWrapper.appendChild(chevron);
+            } else {
+                const spacer = document.createElement('div');
+                spacer.className = 'w-7.5 mr-3.5'; // alignment
+                contentWrapper.appendChild(spacer);
+            }
+
+            const iconWrapper = document.createElement('span');
+            iconWrapper.className = `mr-3.5 ${node.iconClass || getFileColor(node.name)} transition-transform group-hover:scale-110 duration-300`;
+            const iconName = node.icon || getFileIcon(node.name);
+            iconWrapper.innerHTML = `<i data-lucide="${iconName}" class="w-5 h-5"></i>`;
+            contentWrapper.appendChild(iconWrapper);
+
+            const nameSpan = document.createElement('span');
+            nameSpan.className = `text-[14.5px] truncate tracking-wide ${isFolder ? 'font-extrabold text-slate-800' : 'font-semibold text-slate-600'}`;
+            nameSpan.textContent = node.name;
+            contentWrapper.appendChild(nameSpan);
+
+            item.appendChild(contentWrapper);
+
+            if (node.tech) {
+                const badge = document.createElement('span');
+                badge.className = "ml-4 text-[9px] px-3 py-1.5 rounded-full bg-slate-100 text-slate-600 uppercase tracking-[0.2em] font-black border border-slate-200/80 opacity-0 group-hover:opacity-100 transition-opacity hidden sm:block shadow-sm";
+                badge.textContent = node.tech;
+                item.appendChild(badge);
+            }
+
+            container.appendChild(item);
+
+            if (isFolder) {
+                const childContainer = document.createElement('div');
+                childContainer.className = `folder-content tree-line ml-[1.85rem] ${isOpen ? 'open' : ''}`;
+                
+                node.children.forEach(child => {
+                    childContainer.appendChild(createNode(child, depth + 1));
+                });
+                
+                container.appendChild(childContainer);
+
+                item.addEventListener('click', () => {
+                    const isOpenNow = childContainer.classList.toggle('open');
+                    const chevron = item.querySelector('.chevron-icon');
+                    if (chevron) {
+                        chevron.classList.toggle('open', isOpenNow);
+                    }
+                });
+            }
+
+            return container;
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const root = document.getElementById('explorer-root');
+            root.appendChild(createNode(structure));
+            lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
